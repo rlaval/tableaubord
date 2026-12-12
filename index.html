@@ -6,322 +6,463 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"/>
 <style>
-
-.container h1 {
-    color: #ffffff;
-    text-shadow: 0 2px 6px rgba(0,0,0,0.6);
-}
-
-
-body::before {
-    content: "";
-    position: fixed;
-    top:0; left:0; width:100%; height:100%;
-    background: url('https://t4.ftcdn.net/jpg/07/24/00/11/360_F_724001193_eKGDuOZwvJoLt2zYHQQuFyyf2kQh7qEP.jpg') no-repeat center center;
-    background-size: cover;
-    filter: blur(15px);
-    z-index: -1;
-}
-body::after {
-    content: "";
-    position: fixed;
-    top:0; left:0; width:100%; height:100%;
-    background: rgba(0,0,0,0.3);
-    z-index: -1;
-}
-body { font-family: 'Segoe UI', sans-serif; padding:20px; margin:0; }
-#login-container { 
-    max-width: 400px; 
-    margin:auto; 
-    padding:20px; 
-    background: rgba(255,255,255,0.25);
-    border-radius:12px; 
-    box-shadow:0 4px 12px rgba(0,0,0,0.2); 
-    text-align:center; 
-    position: relative; 
-    z-index: 10;
-    color: #ffffff;
-
-}
-
-.icon-preview {
-    width:150px;
-    height:150px;
-    object-fit:contain;
-    display: block;
-    margin: 10px auto 0;
-}
-
-
-#login-container input { margin-bottom:10px; width:100%; padding:8px; border-radius:6px; border:1px solid #ccc; }
-#login-container button { width:100%; padding:10px; border-radius:6px; }
-#login-message { display:block; margin-top:10px; color:red; font-weight:bold; }
-
-.container { max-width: 1200px; margin:auto; display:none; }
-.card { margin-bottom: 20px; }
-.card-header { font-weight:bold; font-size:1.1rem; }
+body { font-family: 'Segoe UI', sans-serif; padding: 16px; margin: 0; }
+body::before { content: ""; position: fixed; inset: 0; z-index: -2; filter: blur(15px);
+  background: url('https://t4.ftcdn.net/jpg/07/24/00/11/360_F_724001193_eKGDuOZwvJoLt2zYHQQuFyyf2kQh7qEP.jpg') center / cover; }
+body::after { content: ""; position: fixed; inset: 0; z-index: -1; background: rgba(0,0,0,.3); }
+#login-container { max-width: 400px; margin: auto; padding: 20px; background: rgba(255,255,255,.25); border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0,0,0,.2); text-align: center; color: #fff; }
+#login-container input { margin-bottom: 10px; width: 100%; padding: 8px; border-radius: 6px; border: 1px solid #ccc; }
+#login-message { display: block; margin-top: 10px; color: #ffd5d5; font-weight: bold; }
+#dashboard { max-width: 1000px; margin: auto; display: none; }
+#dashboard h1 { color: #fff; text-shadow: 0 2px 6px rgba(0,0,0,.6); font-size: 1.6rem; }
+.card { margin-bottom: 14px; }
+.card-header { font-weight: bold; }
+table td, table th { vertical-align: middle; }
+.icon-preview { width: 150px; max-width: 100%; height: 150px; object-fit: contain; display: block; margin: 8px auto 0; }
+.icon-preview:not([src]) { visibility: hidden; }
+tr.missing td:first-child { box-shadow: inset 4px 0 0 #ffc107; }
+input.num { width: 85px; }
+#savebar { position: sticky; bottom: 0; background: #fff; border-radius: 12px; padding: 12px; box-shadow: 0 -4px 16px rgba(0,0,0,.25); z-index: 5; }
+@media (max-width: 700px) {  input.num { width: 64px; } body { padding: 6px; } }
 </style>
 </head>
 <body>
 
-<div id="login-container">
+<form id="login-container">
   <h3>🌩️ Connexion Prévisions</h3>
-  <input type="email" id="login-email" placeholder="Email" />
-  <input type="password" id="login-password" placeholder="Mot de passe" />
-  <button id="login-btn">Se connecter</button>
+  <input type="email" id="login-email" placeholder="Email" autocomplete="username" required>
+  <input type="password" id="login-password" placeholder="Mot de passe" autocomplete="current-password" required>
+  <button class="btn btn-light w-100">Se connecter</button>
   <span id="login-message"></span>
-</div>
+</form>
 
-<div class="container">
-<h1 class="mb-4">Tableau de bord prévisions - MeteoAveyron | OBserveV1</h1>
+<div id="dashboard">
+  <div class="d-flex justify-content-between align-items-center mb-2">
+    <h1>Tableau de bord prévisions - MeteoAveyron</h1>
+    <button id="logout" class="btn btn-sm btn-outline-light">Déconnexion</button>
+  </div>
 
-<div class="card">
-<div class="card-header">Sélection de la date</div>
-<div class="card-body d-flex align-items-center gap-3">
-<input type="date" id="date-select" class="form-control w-25"/>
-<span id="current-date" class="ms-3 fw-bold"></span>
-</div>
-</div>
+  <div class="card">
+    <div class="card-header">Sélection de la date</div>
+    <div class="card-body d-flex flex-wrap align-items-center gap-2">
+      <input type="date" id="date-select" class="form-control w-auto">
+      <span id="current-date" class="fw-bold ms-2"></span>
+    </div>
+  </div>
 
-<div class="card">
-<div class="card-header">Périodes</div>
-<div class="card-body d-flex gap-2">
-<button class="btn btn-primary period-btn" data-period="morning">Matin</button>
-<button class="btn btn-primary period-btn" data-period="day">Journée</button>
-<button class="btn btn-primary period-btn" data-period="evening">Soirée</button>
-<button class="btn btn-warning period-btn" data-period="wind">Prévision vent</button>
-</div>
-</div>
+  <fieldset id="editor">
+    <div class="card">
+      <div class="card-header">Périodes</div>
+      <div class="card-body d-flex flex-wrap gap-2" id="periods"></div>
+    </div>
 
-<div class="card">
-<div class="card-header">Conditions météo</div>
-<div class="card-body">
-<div class="row g-3" id="cities-container"></div>
-</div>
-</div>
+    <div class="card">
+      <div class="card-header" id="num-title"></div>
+      <div class="card-body d-flex flex-wrap gap-3">
+        <label class="temp-field">Minimale (°C) <input type="number" id="t-min" class="form-control num"></label>
+        <label class="temp-field">Maximale (°C) <input type="number" id="t-max" class="form-control num"></label>
+        <label class="wind-field">Direction <select id="wind-dir" class="form-select"></select></label>
+        <label class="wind-field">Rafales max (km/h, facultatif) <input type="number" id="gust" class="form-control" min="0" step="5"></label>
+      </div>
+    </div>
 
-<div class="card">
-<div class="card-header">Description</div>
-<div class="card-body">
-<textarea id="description-text" class="form-control" rows="4"></textarea>
-</div>
-</div>
+    <div class="card">
+      <div class="card-header">Conditions météo</div>
+      <div class="card-body">
+        <div class="d-flex flex-wrap gap-2 mb-3">
+          <select id="bulk-cond" class="form-select w-auto"></select>
+          <button type="button" id="bulk-apply" class="btn btn-outline-primary">Appliquer à toutes les villes</button>
+        </div>
+        <div class="row g-3" id="cities"></div>
+      </div>
+    </div>
 
-<button id="save-all" class="btn btn-success mt-3">Sauvegarder</button>
+    <div class="card">
+      <div class="card-header">Description (rédigée automatiquement)</div>
+      <div class="card-body">
+        <div class="d-flex flex-wrap gap-3 align-items-center mb-2">
+          <button type="button" id="regen" class="btn btn-sm btn-outline-primary ms-auto">↻ Reprendre le texte automatique</button>
+        </div>
+        <textarea id="description-text" class="form-control" rows="8"></textarea>
+        <div id="mode" class="small mt-1"></div>
+      </div>
+    </div>
+
+    <div id="savebar" class="d-flex flex-wrap align-items-center gap-3">
+      <div id="status" class="small flex-grow-1" role="status"></div>
+      <button type="button" id="save-all" class="btn btn-success">Sauvegarder</button>
+    </div>
+  </fieldset>
 </div>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.8.0/firebase-app.js";
-import { getDatabase, ref, set, get, child } from "https://www.gstatic.com/firebasejs/12.8.0/firebase-database.js";
-import { getAuth, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/12.8.0/firebase-auth.js";
+import { getDatabase, ref, get, update } from "https://www.gstatic.com/firebasejs/12.8.0/firebase-database.js";
+import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/12.8.0/firebase-auth.js";
 
 const firebaseConfig = {
- apiKey: "AIzaSyCpWWE-v4vAiQt4P-eogE7sUZ3WGODSPj4",
- authDomain: "previsions-meteo.firebaseapp.com",
- databaseURL: "https://previsions-meteo-default-rtdb.firebaseio.com",
- projectId: "previsions-meteo",
- storageBucket: "previsions-meteo.firebasestorage.app",
- messagingSenderId: "334857892553",
- appId: "1:334857892553:web:7aa0afbb7251f145911318"
+  apiKey: "AIzaSyCpWWE-v4vAiQt4P-eogE7sUZ3WGODSPj4",
+  authDomain: "previsions-meteo.firebaseapp.com",
+  databaseURL: "https://previsions-meteo-default-rtdb.firebaseio.com",
+  projectId: "previsions-meteo",
+  storageBucket: "previsions-meteo.firebasestorage.app",
+  messagingSenderId: "334857892553",
+  appId: "1:334857892553:web:7aa0afbb7251f145911318"
 };
 const app = initializeApp(firebaseConfig);
 const db = getDatabase(app);
 const auth = getAuth(app);
 
 // ---------------- DONNÉES ----------------
+const BASE = "https://primary.jwwb.nl/public/q/t/q/temp-uozhroxmecrdemnjgoky/";
+const w = (label, n) => ({ label, icon: `${BASE}copie-de-copie-de-aesthetic-phone-mockup-instagram-post-${n}-high.png?enable-io=true&width=532` });
+const v = (label, file) => ({ label, icon: BASE + "logo_initiale_marron-_gourmand_-l-gant_minimaliste" + file });
 const CONDITIONS = {
- soleil:{label:"Ensoleillé",icon:"https://primary.jwwb.nl/public/q/t/q/temp-uozhroxmecrdemnjgoky/copie-de-copie-de-aesthetic-phone-mockup-instagram-post-17-1-high.png?enable-io=true&width=532"},
- soleil:{label:"Ensoleillé",icon:"https://primary.jwwb.nl/public/q/t/q/temp-uozhroxmecrdemnjgoky/copie-de-copie-de-aesthetic-phone-mockup-instagram-post-17-1-high.png?enable-io=true&width=532"},
- soleil_nuages:{label:"Ensoleillé avec nuages possibles",icon:"https://primary.jwwb.nl/public/q/t/q/temp-uozhroxmecrdemnjgoky/copie-de-copie-de-aesthetic-phone-mockup-instagram-post-18-1-high.png?enable-io=true&width=532"},
- eclaircies:{label:"Nuages et éclaircies",icon:"https://primary.jwwb.nl/public/q/t/q/temp-uozhroxmecrdemnjgoky/copie-de-copie-de-aesthetic-phone-mockup-instagram-post-16-1-high.png?enable-io=true&width=532"},
- nuageux:{label:"Nuageux",icon:"https://primary.jwwb.nl/public/q/t/q/temp-uozhroxmecrdemnjgoky/copie-de-copie-de-aesthetic-phone-mockup-instagram-post-19-1-high.png?enable-io=true&width=532"},
- averses_localisées:{label:"Averses Localisées",icon:"https://primary.jwwb.nl/public/q/t/q/temp-uozhroxmecrdemnjgoky/copie-de-copie-de-aesthetic-phone-mockup-instagram-post-20-1-high.png?enable-io=true&width=532"},
- pluie_faible:{label:"Pluie faible",icon:"https://primary.jwwb.nl/public/q/t/q/temp-uozhroxmecrdemnjgoky/copie-de-copie-de-aesthetic-phone-mockup-instagram-post-21-1-high.png?enable-io=true&width=532"},
- averses_localisés_eclaircies:{label:"Averses localisées et éclaircies",icon:"https://primary.jwwb.nl/public/q/t/q/temp-uozhroxmecrdemnjgoky/copie-de-copie-de-aesthetic-phone-mockup-instagram-post-24-1-high.png?enable-io=true&width=532"},
- pluie_moderee:{label:"Pluie modérée",icon:"https://primary.jwwb.nl/public/q/t/q/temp-uozhroxmecrdemnjgoky/copie-de-copie-de-aesthetic-phone-mockup-instagram-post-22-1-high.png?enable-io=true&width=532"},
- pluie_forte:{label:"Forte pluie ⚠️",icon:"https://primary.jwwb.nl/public/q/t/q/temp-uozhroxmecrdemnjgoky/copie-de-copie-de-aesthetic-phone-mockup-instagram-post-23-1-high.png?enable-io=true&width=532"},
- orage:{label:"Orages",icon:"https://primary.jwwb.nl/public/q/t/q/temp-uozhroxmecrdemnjgoky/copie-de-copie-de-aesthetic-phone-mockup-instagram-post-25-1-high.png?enable-io=true&width=532"},
- orage_isolé:{label:"Risque d'orages isolées",icon:"https://primary.jwwb.nl/public/q/t/q/temp-uozhroxmecrdemnjgoky/copie-de-copie-de-aesthetic-phone-mockup-instagram-post-26-1-high.png?enable-io=true&width=532"},
- orage_violent:{label:"Risque d'orages violents ⚠️",icon:"https://primary.jwwb.nl/public/q/t/q/temp-uozhroxmecrdemnjgoky/copie-de-copie-de-aesthetic-phone-mockup-instagram-post-27-1-high.png?enable-io=true&width=532"},
- neige_localisée:{label:"Neige localisée",icon:"https://primary.jwwb.nl/public/q/t/q/temp-uozhroxmecrdemnjgoky/copie-de-copie-de-aesthetic-phone-mockup-instagram-post-28-high.png?enable-io=true&width=532"},
- neige_faible:{label:"Faibles chutes de neige",icon:"https://primary.jwwb.nl/public/q/t/q/temp-uozhroxmecrdemnjgoky/copie-de-copie-de-aesthetic-phone-mockup-instagram-post-29-1-high.png?enable-io=true&width=532"},
- neige_modéré:{label:"Chutes de neige modérées",icon:"https://primary.jwwb.nl/public/q/t/q/temp-uozhroxmecrdemnjgoky/copie-de-copie-de-aesthetic-phone-mockup-instagram-post-30-1-high.png?enable-io=true&width=532"},
- neige_forte:{label:"Fortes chutes de neige ⚠️",icon:"https://primary.jwwb.nl/public/q/t/q/temp-uozhroxmecrdemnjgoky/copie-de-copie-de-aesthetic-phone-mockup-instagram-post-31-1-high.png?enable-io=true&width=532"},
- pluie_neige:{label:"Pluies et neige mêlées",icon:"https://primary.jwwb.nl/public/q/t/q/temp-uozhroxmecrdemnjgoky/copie-de-copie-de-aesthetic-phone-mockup-instagram-post-32-1-high.png?enable-io=true&width=532"},
- Brouillard:{label:"Brouillard",icon:"https://primary.jwwb.nl/public/q/t/q/temp-uozhroxmecrdemnjgoky/copie-de-copie-de-aesthetic-phone-mockup-instagram-post-33-1-high.png?enable-io=true&width=532"},
- Brouillard_givrant:{label:"Brouillard givrant ⚠️",icon:"https://primary.jwwb.nl/public/q/t/q/temp-uozhroxmecrdemnjgoky/copie-de-copie-de-aesthetic-phone-mockup-instagram-post-34-1-high.png?enable-io=true&width=532"},
- risque_brouillard_givrant:{label:"Risque de brouillard givrant ⚠️",icon:"https://primary.jwwb.nl/public/q/t/q/temp-uozhroxmecrdemnjgoky/copie-de-copie-de-aesthetic-phone-mockup-instagram-post-34-1-high.png?enable-io=true&width=532"},
- vent_faible:{label:"Vent faible",icon:"https://primary.jwwb.nl/public/q/t/q/temp-uozhroxmecrdemnjgoky/logo_initiale_marron-_gourmand_-l-gant_minimaliste-removebg-preview-high.png"},
- vent_modere:{label:"Vent modéré",icon:"https://primary.jwwb.nl/public/q/t/q/temp-uozhroxmecrdemnjgoky/logo_initiale_marron-_gourmand_-l-gant_minimaliste__1_-removebg-preview-high-062t0p.png"},
- vent_fort:{label:"Vent fort",icon:"https://primary.jwwb.nl/public/q/t/q/temp-uozhroxmecrdemnjgoky/logo_initiale_marron-_gourmand_-l-gant_minimaliste__2_-removebg-preview-removebg-preview-high.png"},
- vent_tres_fort:{label:"Vent très fort",icon:"https://primary.jwwb.nl/public/q/t/q/temp-uozhroxmecrdemnjgoky/logo_initiale_marron-_gourmand_-l-gant_minimaliste__3_-removebg-preview-high.png"}
+  soleil: w("Ensoleillé", "17-1"),
+  soleil_nuages: w("Ensoleillé avec nuages possibles", "18-1"),
+  eclaircies: w("Nuages et éclaircies", "16-1"),
+  nuageux: w("Nuageux", "19-1"),
+  "averses_localisées": w("Averses localisées", "20-1"),
+  pluie_faible: w("Pluie faible", "21-1"),
+  "averses_localisés_eclaircies": w("Averses localisées et éclaircies", "24-1"),
+  pluie_moderee: w("Pluie modérée", "22-1"),
+  pluie_forte: w("Forte pluie ⚠️", "23-1"),
+  orage: w("Orages", "25-1"),
+  "orage_isolé": w("Risque d'orages isolés", "26-1"),
+  orage_violent: w("Risque d'orages violents ⚠️", "27-1"),
+  "neige_localisée": w("Neige localisée", "28"),
+  neige_faible: w("Faibles chutes de neige", "29-1"),
+  "neige_modéré": w("Chutes de neige modérées", "30-1"),
+  neige_forte: w("Fortes chutes de neige ⚠️", "31-1"),
+  pluie_neige: w("Pluie et neige mêlées", "32-1"),
+  Brouillard: w("Brouillard", "33-1"),
+  Brouillard_givrant: w("Brouillard givrant ⚠️", "34-1"),
+  risque_brouillard_givrant: w("Risque de brouillard givrant ⚠️", "34-1"),
+  vent_faible: v("Vent faible", "-removebg-preview-high.png"),
+  vent_modere: v("Vent modéré", "__1_-removebg-preview-high-062t0p.png"),
+  vent_fort: v("Vent fort", "__2_-removebg-preview-removebg-preview-high.png"),
+  vent_tres_fort: v("Vent très fort", "__3_-removebg-preview-high.png")
 };
-const CITIES = ["Rodez","Millau","Decazeville","Villefranche-de-Rouergue", "Belmont-sur-Rance", "Mur-de-Barrez", "Vézins-de-Lévézou", "Réquista", "Saint-Chély-d'Aubrac", "Espalion", "Naucelle"];
-let currentPeriod = "morning";
-let currentDate = new Date().toISOString().split("T")[0];
-const tempData = {}; // stockage temporaire
 
-// ---------------- LOGIN ----------------
-const loginBtn = document.getElementById('login-btn');
-const loginMessage = document.getElementById('login-message');
-loginBtn.addEventListener('click', async () => {
-  const email = document.getElementById('login-email').value;
-  const password = document.getElementById('login-password').value;
-  try {
-    await signInWithEmailAndPassword(auth, email, password);
-    loginMessage.innerText = "Connecté !";
-    document.getElementById('login-container').style.display = 'none';
-    document.querySelector('.container').style.display = 'block';
-    await initializeDashboard();
-  } catch(error) {
-    loginMessage.innerText = "Erreur : " + error.message;
+
+const CITIES = ["Rodez","Millau","Decazeville","Villefranche-de-Rouergue","Belmont-sur-Rance","Mur-de-Barrez","Vézins-de-Lévézou","Réquista","Saint-Chély-d'Aubrac","Espalion","Naucelle"];
+const PERIODS = { morning: "Matin", day: "Journée", evening: "Soirée", wind: "Vent" };
+
+// ---------------- RÉDACTION DU BULLETIN ----------------
+// Le texte décrit le temps général : grandes zones seulement, jamais de communes.
+const ZONES = {
+  "dans le nord du département": ["Mur-de-Barrez", "Saint-Chély-d'Aubrac", "Espalion"],
+  "dans l'ouest du département": ["Decazeville", "Villefranche-de-Rouergue", "Naucelle"],
+  "dans le sud du département": ["Millau", "Belmont-sur-Rance", "Réquista"],
+  "dans le centre du département": ["Rodez", "Vézins-de-Lévézou"]
+};
+const RELIEFS = ["Mur-de-Barrez", "Saint-Chély-d'Aubrac", "Vézins-de-Lévézou"];
+
+// Phénomènes, du plus marquant au moins marquant : [clé, expression, pluriel ?]
+const FAMILIES = [
+  [["orage_violent", "un risque d'orages violents"], ["orage", "des orages", true], ["orage_isolé", "un risque d'orages isolés"]],
+  [["neige_forte", "d'importantes chutes de neige", true], ["neige_modéré", "des chutes de neige modérées", true],
+   ["neige_faible", "de faibles chutes de neige", true], ["pluie_neige", "un mélange de pluie et de neige"],
+   ["neige_localisée", "quelques chutes de neige", true]],
+  [["pluie_forte", "de fortes pluies", true], ["pluie_moderee", "des pluies modérées", true], ["pluie_faible", "de faibles pluies", true],
+   ["averses_localisées", "des averses localisées", true], ["averses_localisés_eclaircies", "des averses entrecoupées d'éclaircies", true]],
+  [["Brouillard_givrant", "des brouillards givrants", true], ["risque_brouillard_givrant", "un risque de brouillard givrant"],
+   ["Brouillard", "des bancs de brouillard", true]]
+];
+const OPENERS = { morning: "En matinée", day: "Au fil de la journée", evening: "En soirée" };
+const DIRECTIONS = { "": "—", "de nord": "Nord", "de nord-est": "Nord-Est", "d'est": "Est", "de sud-est": "Sud-Est",
+  "de sud": "Sud", "de sud-ouest": "Sud-Ouest", "d'ouest": "Ouest", "de nord-ouest": "Nord-Ouest" };
+
+const join = l => l.length > 1 ? l.slice(0, -1).join(", ") + " et " + l.at(-1) : l[0];
+const has = v => v !== "" && v != null;
+
+function where(cities) {
+  const n = cities.length;
+  if (n === CITIES.length) return "sur l'ensemble du département";
+  if (n >= 2 && cities.every(c => RELIEFS.includes(c))) return "sur les reliefs";
+  const zone = Object.entries(ZONES).find(([, m]) => cities.filter(c => m.includes(c)).length >= Math.max(2, n * 0.75));
+  if (zone) return zone[0];
+  if (n <= 3) return "par endroits";
+  return n > CITIES.length / 2 ? "sur une grande partie du département" : "sur une partie du département";
+}
+
+function skyText(period, keys) {
+  const share = list => keys.filter(k => list.includes(k)).length / keys.length;
+  const night = period === "evening";
+  if (share(["soleil"]) === 1) return night ? "un ciel bien dégagé" : "un temps largement ensoleillé";
+  if (share(["soleil", "soleil_nuages"]) >= 0.65)
+    return night ? "un ciel souvent dégagé, avec quelques nuages" : "un temps bien ensoleillé malgré quelques passages nuageux";
+  if (share(["nuageux"]) >= 0.65) return "un ciel majoritairement nuageux";
+  return night ? "un ciel alternant entre nuages et passages dégagés" : "un ciel partagé entre nuages et éclaircies";
+}
+
+function weatherText(period, data) {
+  const byCity = CITIES.map(c => [c, data.cities[c].cond]).filter(x => x[1]);
+  if (!byCity.length) return "";
+  const events = FAMILIES.map(family => {
+    const cities = byCity.filter(([, k]) => family.some(f => f[0] === k)).map(x => x[0]);
+    if (!cities.length) return null;
+    const [, text, plural] = family.find(f => byCity.some(([, k]) => k === f[0]));
+    return { text, plural, cities };
+  }).filter(Boolean);
+  const eventKeys = FAMILIES.flat().map(f => f[0]);
+  const dry = byCity.filter(([, k]) => !eventKeys.includes(k));
+  const sky = dry.length ? skyText(period, dry.map(x => x[1])) : "";
+  const opener = OPENERS[period];
+  // Regroupe les phénomènes situés au même endroit : "des orages et des brouillards par endroits"
+  const list = items => {
+    const places = {};
+    items.forEach(e => (places[where(e.cities)] ||= []).push(e.text));
+    return join(Object.entries(places).map(([place, texts]) => `${join(texts)} ${place}`));
+  };
+
+  // Temps calme majoritaire : on commence par le ciel, puis les nuances
+  if (dry.length >= byCity.length / 2) {
+    const zone = !events.length ? "sur l'ensemble du département" : "sur une grande partie du département";
+    let text = `${opener}, ${sky} s'imposera ${zone}.`;
+    if (events.length) text += ` Toutefois, on attend ${list(events)}.`;
+    return text;
   }
+  // Temps perturbé majoritaire : on commence par le phénomène le plus étendu
+  const [main, ...others] = [...events].sort((a, b) => b.cities.length - a.cities.length);
+  let text = `${opener}, ${main.text} ${main.plural ? "concerneront" : "concernera"} ${
+    main.cities.length === CITIES.length ? "l'ensemble" : "une grande partie"} du département.`;
+  if (others.length) text += ` On attend également ${list(others)}.`;
+  if (dry.length) text += ` Ailleurs, on retrouvera ${sky}.`;
+  return text;
+}
+
+function windText(data) {
+  const levels = ["vent_faible", "vent_modere", "vent_fort", "vent_tres_fort"];
+  const words = ["faible", "modéré", "soutenu", "très fort"];
+  const byCity = CITIES.map(c => [c, levels.indexOf(data.cities[c].cond)]).filter(x => x[1] >= 0);
+  const paragraphs = [];
+  if (byCity.length) {
+    const count = i => byCity.filter(x => x[1] === i).length;
+    const main = [0, 1, 2, 3].sort((a, b) => count(b) - count(a))[0];
+    const zone = count(main) === CITIES.length ? "sur l'ensemble du département" : "sur la majeure partie du département";
+    let text = `Côté vent, un vent ${data.dir ? data.dir + " " : ""}${words[main]} soufflera ${zone}.`;
+    const stronger = byCity.filter(x => x[1] > main);
+    if (stronger.length) text += ` Il se montrera ${words[Math.max(...stronger.map(x => x[1]))]} ${where(stronger.map(x => x[0]))}.`;
+    paragraphs.push(text);
+  }
+  if (has(data.gust)) paragraphs.push(`Les rafales pourront atteindre ${data.gust} km/h.`);
+  return paragraphs;
+}
+
+function temperatureText(period, { min, max }) {
+  if (!has(min) && !has(max)) return "";
+  let text;
+  if (has(min) && has(max) && min !== max) {
+    text = { morning: `Au lever du jour, les températures seront comprises entre ${min} et ${max} °C.`,
+      day: `Côté thermomètre, les températures évolueront entre ${min} et ${max} °C.`,
+      evening: `Les températures oscilleront entre ${min} et ${max} °C.` }[period];
+  } else text = `Les températures avoisineront ${has(min) ? min : max} °C.`;
+  if (has(min) && min <= 0) text += " Des gelées sont possibles.";
+  return text;
+}
+
+function bulletin(period, data) {
+  const paragraphs = period === "wind" ? windText(data)
+    : [weatherText(period, data), temperatureText(period, data)].filter(Boolean);
+  const present = re => CITIES.some(c => re.test(data.cities[c].cond));
+  const warnings = [];
+  if (present(/orage/)) warnings.push("restez attentifs à l'évolution des orages");
+  if (present(/pluie_forte/)) warnings.push("méfiez-vous des ruissellements");
+  if (present(/neige_(modéré|forte)|givrant/)) warnings.push("soyez prudents sur les routes, qui pourront être glissantes");
+  else if (present(/Brouillard/)) warnings.push("adaptez votre conduite à la visibilité réduite");
+  if (present(/vent_(tres_)?fort/)) warnings.push("prenez garde aux chutes de branches et aux objets emportés");
+  if (warnings.length) paragraphs.push(`⚠️ Vigilance : ${join(warnings)}.`);
+  return paragraphs.join("\n\n");
+}
+
+// ---------------- ÉTAT ----------------
+const $ = id => document.getElementById(id);
+const drafts = {};
+let date = "", period = "morning";
+
+const keysFor = p => Object.keys(CONDITIONS).filter(k => k.startsWith("vent_") === (p === "wind"));
+const isoDay = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
+const emptyDay = () => Object.fromEntries(Object.keys(PERIODS).map(p =>
+  [p, { text: "", auto: true, dir: "", gust: "", min: "", max: "", cities: Object.fromEntries(CITIES.map(c => [c, { cond: "" }])) }]));
+const current = () => drafts[date].data[period];
+const status = (message, type = "muted") => { $("status").className = `small flex-grow-1 text-${type}`; $("status").textContent = message; };
+const fillSelect = (select, pairs) => { select.innerHTML = ""; pairs.forEach(([v, l]) => select.add(new Option(l, v))); };
+
+fillSelect($("wind-dir"), Object.entries(DIRECTIONS));
+
+// ---------------- CONNEXION ----------------
+$("login-container").addEventListener("submit", async e => {
+  e.preventDefault();
+  $("login-message").textContent = "";
+  try { await signInWithEmailAndPassword(auth, $("login-email").value, $("login-password").value); }
+  catch (error) { $("login-message").textContent = "Erreur : " + error.message; }
+});
+$("logout").onclick = () => signOut(auth);
+
+onAuthStateChanged(auth, async user => {
+  $("login-container").style.display = user ? "none" : "";
+  $("dashboard").style.display = user ? "block" : "none";
+  if (!user || date) return;
+  let start = isoDay();
+  try { const shown = (await get(ref(db, "displayedDay"))).val(); if (shown >= start) start = shown; }
+  catch (e) { console.warn(e); }
+  await openDate(start);
 });
 
-// ---------------- INITIALISATION ----------------
-async function initializeDashboard(){
-    // récupérer displayedDay depuis Firebase
-    const displayedSnap = await get(ref(db,'displayedDay'));
-    if(displayedSnap.exists()){
-        currentDate = displayedSnap.val();
-    }
-
-    const dateInput = document.getElementById('date-select');
-    dateInput.value = currentDate;
-    updateCurrentDateDisplay();
-
-    // Charger toutes les données existantes pour cette date
-    await loadAllDataForDate(currentDate);
-
-    dateInput.addEventListener('change',()=> {
-        currentDate = dateInput.value;
-        renderCities();
-        loadDescription();
-        updateCurrentDateDisplay();
+// ---------------- CHARGEMENT ----------------
+async function fetchDay(day) {
+  const read = async path => (await get(ref(db, path))).val() || {};
+  const [cond, desc] = await Promise.all([read(day), read(`descriptions/${day}`)]);
+  const details = await read(`details/${day}`).catch(e => { console.warn(e); return {}; });
+  const result = emptyDay();
+  Object.keys(PERIODS).forEach(p => {
+    const block = result[p];
+    CITIES.forEach(c => {
+      const key = cond[p]?.[c];
+      block.cities[c] = { cond: keysFor(p).includes(key) ? key : "" };
     });
-
-    document.querySelectorAll('.period-btn').forEach(btn=>{
-        btn.addEventListener('click',()=>{
-            saveCurrentDescription();
-            document.querySelectorAll('.period-btn').forEach(b=>b.classList.remove('btn-success'));
-            btn.classList.add('btn-success');
-            currentPeriod = btn.dataset.period;
-            renderCities();
-            loadDescription();
-        });
-    });
-
-    renderCities();
-    loadDescription();
-
-    document.getElementById('save-all').addEventListener('click', saveAll);
-}
-
-// ---------------- AFFICHER DATE ----------------
-function updateCurrentDateDisplay(){
-    const dateDisplay = document.getElementById('current-date');
-    const d = new Date(currentDate);
-    dateDisplay.innerText = d.toLocaleDateString('fr-FR', { weekday:'long', day:'2-digit', month:'long' });
-}
-
-// ---------------- RENDER VILLES ----------------
-const container = document.getElementById('cities-container');
-function renderCities(){
- container.innerHTML='';
- CITIES.forEach(city=>{
-  if(!tempData[currentDate]) tempData[currentDate]={};
-  if(!tempData[currentDate][currentPeriod]) tempData[currentDate][currentPeriod]={};
-  if(!tempData[currentDate][currentPeriod][city]) tempData[currentDate][currentPeriod][city]={condition:'soleil'};
-
-  const col = document.createElement('div');
-  col.className='col-md-3';
-  col.innerHTML=`<div class="card p-2">
-   <div class="mb-2"><strong>${city}</strong></div>
-   <select class="form-select condition-select"></select>
-   <img class="icon-preview mt-2" src="" alt="icône"/>
-  </div>`;
-  container.appendChild(col);
-
-  const select = col.querySelector('.condition-select');
-  const img = col.querySelector('.icon-preview');
-
-  Object.keys(CONDITIONS).forEach(key=>{
-   const opt = document.createElement('option');
-   opt.value=key; opt.text=CONDITIONS[key].label;
-   select.appendChild(opt);
+    const det = details[p] || {};
+    block.min = det.min ?? ""; block.max = det.max ?? "";
+    block.dir = det.dir || ""; block.gust = det.gust ?? "";
+    block.text = desc[p] || "";
+    // Un texte retouché à la main n'est jamais remplacé automatiquement
+    block.auto = !block.text || block.text === bulletin(p, block);
   });
-
-  select.value = tempData[currentDate][currentPeriod][city].condition;
-  img.src = CONDITIONS[select.value].icon;
-
-  select.addEventListener('change',()=>{
-      tempData[currentDate][currentPeriod][city].condition = select.value;
-      img.src = CONDITIONS[select.value].icon;
-  });
-});
+  return result;
 }
 
-// ---------------- DESCRIPTION ----------------
-const descTextarea = document.getElementById('description-text');
-function loadDescription(){
-    if(!tempData[currentDate]) tempData[currentDate]={};
-    if(!tempData[currentDate][currentPeriod]) tempData[currentDate][currentPeriod]={};
-    if(!tempData[currentDate][currentPeriod].text) tempData[currentDate][currentPeriod].text = '';
-
-    descTextarea.value = tempData[currentDate][currentPeriod].text;
-
-    descTextarea.oninput = ()=>{
-        tempData[currentDate][currentPeriod].text = descTextarea.value;
-    };
-}
-
-// ---------------- CHARGER TOUTES LES DONNÉES EXISTANTES ----------------
-async function loadAllDataForDate(date){
-    for(const period of ['morning','day','evening','wind']){
-        for(const city of CITIES){
-            const snap = await get(ref(db, `${date}/${period}/${city}`));
-            if(snap.exists()){
-                if(!tempData[date]) tempData[date]={};
-                if(!tempData[date][period]) tempData[date][period]={};
-                if(!tempData[date][period][city]) tempData[date][period][city]={};
-                tempData[date][period][city].condition = snap.val();
-            }
-        }
-        const descSnap = await get(ref(db, `descriptions/${date}/${period}`));
-        if(descSnap.exists()){
-            if(!tempData[date]) tempData[date]={};
-            if(!tempData[date][period]) tempData[date][period]={};
-            tempData[date][period].text = descSnap.val();
-        }
+async function openDate(day) {
+  if (!day) return;
+  date = day;
+  $("date-select").value = day;
+  $("current-date").textContent = new Date(day + "T12:00:00").toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
+  $("editor").disabled = true;
+  if (!drafts[day]) {
+    status("Chargement…");
+    try { drafts[day] = { data: await fetchDay(day), dirty: false }; }
+    catch (e) {
+      if (date === day) { $("cities").innerHTML = ""; status("Chargement impossible : " + e.message, "danger"); }
+      return;
     }
+  }
+  if (date !== day) return;
+  $("editor").disabled = false;
+  status(drafts[day].dirty ? "Modifications non sauvegardées." : "");
+  render();
 }
+$("date-select").addEventListener("change", e => openDate(e.target.value));
+
+// ---------------- AFFICHAGE ----------------
+function renderPeriods() {
+  $("periods").innerHTML = "";
+  Object.entries(PERIODS).forEach(([p, label]) => {
+    const done = CITIES.filter(c => drafts[date].data[p].cities[c].cond).length;
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = `btn ${p === period ? "btn-success" : p === "wind" ? "btn-warning" : "btn-primary"}`;
+    b.textContent = `${label} ${done === CITIES.length ? "✓" : `${done}/${CITIES.length}`}`;
+    b.onclick = () => { period = p; render(); };
+    $("periods").appendChild(b);
+  });
+}
+
+function renderText() {
+  const block = current();
+  if (block.auto) block.text = bulletin(period, block);
+  $("description-text").value = block.text;
+  $("mode").className = `small mt-1 ${block.auto ? "text-success" : "text-warning-emphasis"}`;
+  $("mode").textContent = block.auto ? "Texte automatique : il suit vos icônes et vos températures."
+    : "Texte retouché à la main : il ne change plus tout seul.";
+  $("regen").style.display = block.auto ? "none" : "";
+}
+
+function changed() {
+  drafts[date].dirty = true;
+  status("Modifications non sauvegardées.", "warning-emphasis");
+  renderPeriods();
+  renderText();
+}
+
+function render() {
+  renderPeriods();
+  const wind = period === "wind";
+  const options = [["", "— à saisir —"], ...keysFor(period).map(k => [k, CONDITIONS[k].label])];
+  fillSelect($("bulk-cond"), [["", "Condition…"], ...options.slice(1)]);
+  $("num-title").textContent = wind ? "Vent sur le département" : "Températures du département";
+  document.querySelectorAll(".temp-field").forEach(el => el.style.display = wind ? "none" : "");
+  document.querySelectorAll(".wind-field").forEach(el => el.style.display = wind ? "" : "none");
+  $("t-min").value = current().min; $("t-max").value = current().max;
+  $("wind-dir").value = current().dir; $("gust").value = current().gust;
+
+  $("cities").innerHTML = "";
+  CITIES.forEach(city => {
+    const v = current().cities[city];
+    const col = document.createElement("div");
+    col.className = "col-6 col-md-3";
+    col.innerHTML = `<div class="card p-2 h-100 mb-0">
+      <strong class="mb-2"></strong>
+      <select class="form-select"></select>
+      <img class="icon-preview" alt=""></div>`;
+    col.querySelector("strong").textContent = city;
+    const select = col.querySelector("select"), img = col.querySelector("img");
+    fillSelect(select, options);
+    select.value = v.cond;
+    const preview = () => v.cond ? img.src = CONDITIONS[v.cond].icon : img.removeAttribute("src");
+    preview();
+    select.onchange = () => { v.cond = select.value; preview(); changed(); };
+    $("cities").appendChild(col);
+  });
+  renderText();
+}
+
+$("bulk-apply").onclick = () => {
+  const cond = $("bulk-cond").value;
+  if (!cond) return;
+  Object.values(current().cities).forEach(v => v.cond = cond);
+  changed(); render();
+};
+[["t-min", "min"], ["t-max", "max"], ["gust", "gust"]].forEach(([id, field]) =>
+  $(id).oninput = e => { current()[field] = e.target.value === "" ? "" : Number(e.target.value); changed(); });
+$("wind-dir").onchange = e => { current().dir = e.target.value; changed(); };
+$("description-text").oninput = e => { current().text = e.target.value; current().auto = false; changed(); };
+$("regen").onclick = () => { if (confirm("Remplacer votre texte par le texte automatique ?")) { current().auto = true; changed(); } };
 
 // ---------------- SAUVEGARDE ----------------
-function saveCurrentDescription(){
-    tempData[currentDate][currentPeriod].text = descTextarea.value;
-}
+$("save-all").onclick = async () => {
+  const day = date, draft = drafts[day];
+  const core = { displayedDay: day }, details = {}, incomplete = [];
+  Object.entries(PERIODS).forEach(([p, label]) => {
+    const block = draft.data[p];
+    const missing = CITIES.filter(c => !block.cities[c].cond).length;
+    if (missing) incomplete.push(`${label} : ${missing} ville(s) sans icône`);
+    core[`descriptions/${day}/${p}`] = block.text.trim() || null;
+    const values = p === "wind" ? { dir: block.dir, gust: block.gust } : { min: block.min, max: block.max };
+    const filled = Object.entries(values).filter(([, v]) => v !== "");
+    details[`details/${day}/${p}`] = filled.length ? Object.fromEntries(filled) : null;
+    CITIES.forEach(c => core[`${day}/${p}/${c}`] = block.cities[c].cond || null);
+  });
+  const inverted = Object.entries(PERIODS).find(([p]) => { const b = draft.data[p]; return b.min !== "" && b.max !== "" && b.min > b.max; });
+  if (inverted) return status(`${inverted[1]} : la minimale dépasse la maximale.`, "danger");
+  if (incomplete.length && !confirm("Saisie incomplète (la carte affichera « Ensoleillé » ou « Vent faible » à ces endroits) :\n\n" +
+      incomplete.join("\n") + "\n\nSauvegarder quand même ?")) return;
 
-async function saveAll(){
-    saveCurrentDescription();
-    if(!tempData[currentDate]) return;
+  $("save-all").disabled = true;
+  status("Sauvegarde…");
+  try {
+    await update(ref(db), core);
+    draft.dirty = false;
+    try { await update(ref(db), details); status("✅ Prévisions sauvegardées et publiées.", "success"); }
+    catch (e) { status("Carte publiée, mais températures non mémorisées (vérifiez la règle « details ») : " + e.message, "danger"); }
+  } catch (e) {
+    status("❌ Échec de la sauvegarde : " + e.message, "danger");
+  } finally {
+    $("save-all").disabled = false;
+  }
+};
 
-    ['morning','day','evening','wind'].forEach(period=>{
-        CITIES.forEach(city=>{
-            if(tempData[currentDate][period] && tempData[currentDate][period][city]){
-                set(ref(db, `${currentDate}/${period}/${city}`), tempData[currentDate][period][city].condition);
-            }
-        });
-    });
-
-    ['morning','day','evening','wind'].forEach(period=>{
-        if(tempData[currentDate][period] && tempData[currentDate][period].text){
-            set(ref(db, `descriptions/${currentDate}/${period}`), tempData[currentDate][period].text);
-        }
-    });
-
-    set(ref(db,'displayedDay'), currentDate);
-    alert(`Prévisions pour ${currentDate} sauvegardées !`);
-}
+window.addEventListener("beforeunload", e => { if (Object.values(drafts).some(d => d.dirty)) e.preventDefault(); });
 </script>
 </body>
 </html>
